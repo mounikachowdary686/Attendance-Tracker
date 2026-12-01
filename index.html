@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance Tracker</title>
+    <meta
+      name="description"
+      content="A modern, glassmorphism Attendance Tracker SaaS dashboard built with plain HTML, CSS, and JavaScript using Local Storage."
+    />
+    <meta property="og:title" content="Attendance Tracker" />
+    <meta
+      property="og:description"
+      content="A modern, glassmorphism Attendance Tracker SaaS dashboard built with plain HTML, CSS, and JavaScript using Local Storage."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Poppins Font for modern SaaS typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Separate plain CSS stylesheet -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div id="app-shell" class="app-shell">
+      <!-- Collapsible Glass Sidebar -->
+      <aside id="sidebar" class="sidebar glass-dark" aria-label="Primary navigation">
+        <div class="sidebar-header">
+          <a href="./" class="brand-link">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+            </span>
+            <span class="brand-text">AttendFlow</span>
+          </a>
+
+          <button
+            type="button"
+            id="sidebar-toggle-btn"
+            class="icon-btn sidebar-toggle-btn"
+            aria-label="Collapse sidebar"
+            aria-expanded="true"
+            title="Toggle sidebar"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-item is-active" data-nav="overview" title="Dashboard Overview">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <span class="nav-label">Dashboard</span>
+          </button>
+
+          <button type="button" class="sidebar-item" data-nav="subjects" title="All Subjects">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              </svg>
+            </span>
+            <span class="nav-label">All Subjects</span>
+          </button>
+
+          <button type="button" class="sidebar-item" data-nav="add" title="Add New Subject">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+            </span>
+            <span class="nav-label">Add Subject</span>
+          </button>
+
+          <button type="button" class="sidebar-item" data-nav="safe" title="Subjects 75% & Above">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </span>
+            <span class="nav-label">On Track (75%+)</span>
+          </button>
+
+          <button type="button" class="sidebar-item" data-nav="low" title="Subjects Below 75%">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
+            <span class="nav-label">Below 75%</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button
+            type="button"
+            id="clear-all-btn"
+            class="sidebar-item sidebar-danger"
+            title="Clear All Saved Data"
+            hidden
+          >
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6M14 11v6" />
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+              </svg>
+            </span>
+            <span class="nav-label">Clear All Data</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Dashboard Viewport -->
+      <div class="dashboard-main">
+        <!-- Top Bar -->
+        <header class="topbar glass-card">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="mobile-menu-btn"
+              class="icon-btn mobile-menu-btn"
+              aria-label="Open navigation menu"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+
+            <div class="topbar-title-group">
+              <h1 class="topbar-title">Attendance Tracker</h1>
+              <p class="topbar-subtitle">Monitor your 75% attendance target across all subjects</p>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" id="focus-add-btn" class="btn btn-primary btn-animated">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>New Subject</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Statistic Cards Row -->
+        <section id="overview" class="stats-grid" aria-label="Attendance statistics">
+          <!-- Card 1: Overall Attendance -->
+          <article class="stat-card glass-card stat-card-featured">
+            <div class="stat-header">
+              <span class="stat-label">Overall Attendance</span>
+              <span class="stat-icon stat-icon-indigo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-body">
+              <strong id="overall-percentage" class="stat-value tabular-nums status-neutral">
+                0.0%
+              </strong>
+              <span id="overall-status-text" class="stat-note status-neutral">
+                No classes recorded
+              </span>
+            </div>
+            <div
+              id="overall-progress-bar-container"
+              class="progress-track progress-track-lg"
+              role="progressbar"
+              aria-label="Overall attendance percentage"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div id="overall-progress-fill" class="progress-fill"></div>
+            </div>
+          </article>
+
+          <!-- Card 2: Total Subjects -->
+          <article class="stat-card glass-card">
+            <div class="stat-header">
+              <span class="stat-label">Total Subjects</span>
+              <span class="stat-icon stat-icon-violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-body">
+              <strong id="total-subjects-count" class="stat-value tabular-nums">0</strong>
+              <span class="stat-note">Active subjects saved</span>
+            </div>
+          </article>
+
+          <!-- Card 3: Classes Attended Ratio -->
+          <article class="stat-card glass-card">
+            <div class="stat-header">
+              <span class="stat-label">Classes Attended</span>
+              <span class="stat-icon stat-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-body">
+              <strong id="total-classes-ratio" class="stat-value tabular-nums">0 / 0</strong>
+              <span class="stat-note">Attended out of total</span>
+            </div>
+          </article>
+
+          <!-- Card 4: Subject Health Breakdown -->
+          <article class="stat-card glass-card">
+            <div class="stat-header">
+              <span class="stat-label">Target Breakdown</span>
+              <span class="stat-icon stat-icon-emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </span>
+            </div>
+            <div class="stat-split">
+              <div class="split-item">
+                <strong id="safe-subjects-count" class="split-value tabular-nums status-green">0</strong>
+                <span class="split-label">At or above 75%</span>
+              </div>
+              <div class="split-divider" aria-hidden="true"></div>
+              <div class="split-item">
+                <strong id="low-subjects-count" class="split-value tabular-nums status-red">0</strong>
+                <span class="split-label">Below 75%</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main Workspace Grid: Form + Rounded-Row Table -->
+        <div class="workspace-grid">
+          <!-- Add / Edit Subject Glass Panel -->
+          <section
+            id="subject-form-section"
+            class="glass-card panel form-panel"
+            aria-labelledby="form-heading"
+          >
+            <div class="panel-header">
+              <h2 id="form-heading" class="panel-title">Add New Subject</h2>
+              <p id="form-description" class="panel-subtitle">
+                Enter your subject details to calculate attendance.
+              </p>
+            </div>
+
+            <form id="subject-form" class="subject-form" novalidate>
+              <div class="form-group">
+                <label for="subject-name" class="form-label">Subject Name</label>
+                <input
+                  type="text"
+                  id="subject-name"
+                  name="subjectName"
+                  class="form-input"
+                  placeholder="e.g., Data Structures"
+                  maxlength="60"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="total-classes" class="form-label">Total Classes</label>
+                  <input
+                    type="number"
+                    id="total-classes"
+                    name="totalClasses"
+                    class="form-input tabular-nums"
+                    placeholder="e.g., 20"
+                    min="0"
+                    step="1"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="attended-classes" class="form-label">Attended Classes</label>
+                  <input
+                    type="number"
+                    id="attended-classes"
+                    name="attendedClasses"
+                    class="form-input tabular-nums"
+                    placeholder="e.g., 16"
+                    min="0"
+                    step="1"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-preview" id="form-preview" aria-live="polite">
+                <span class="preview-label">Live Percentage</span>
+                <span id="preview-percentage" class="preview-value tabular-nums status-neutral">
+                  —
+                </span>
+              </div>
+
+              <div
+                id="form-error"
+                class="form-error"
+                role="alert"
+                aria-live="assertive"
+                hidden
+              ></div>
+
+              <div class="form-actions">
+                <button
+                  type="submit"
+                  id="submit-btn"
+                  class="btn btn-primary btn-animated btn-full"
+                >
+                  Add Subject
+                </button>
+                <button
+                  type="button"
+                  id="cancel-edit-btn"
+                  class="btn btn-secondary btn-full"
+                  hidden
+                >
+                  Cancel Edit
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Subjects Table Glass Panel -->
+          <section
+            id="subjects-list-section"
+            class="glass-card panel list-panel"
+            aria-labelledby="list-heading"
+          >
+            <div class="panel-header list-header">
+              <div>
+                <h2 id="list-heading" class="panel-title">Subject Attendance</h2>
+                <p class="panel-subtitle">
+                  75% or above is highlighted in green; below 75% is highlighted in red.
+                </p>
+              </div>
+
+              <div class="list-controls">
+                <div class="search-box">
+                  <label for="search-input" class="sr-only">Search subjects</label>
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="search-input"
+                    class="form-input search-input"
+                    placeholder="Search subject..."
+                  />
+                </div>
+
+                <div class="filter-tabs" role="group" aria-label="Filter subjects by attendance">
+                  <button type="button" class="filter-tab is-active" data-filter="all">
+                    All
+                  </button>
+                  <button type="button" class="filter-tab" data-filter="safe">
+                    75% &amp; Above
+                  </button>
+                  <button type="button" class="filter-tab" data-filter="low">
+                    Below 75%
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="18" x2="12" y2="12" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+              </div>
+              <h3 class="empty-title">No subjects added yet</h3>
+              <p class="empty-description">
+                Use the form to add your first subject along with total and attended classes.
+              </p>
+            </div>
+
+            <!-- No Matching Search/Filter Results -->
+            <div id="no-results-state" class="empty-state" hidden>
+              <h3 class="empty-title">No matching subjects</h3>
+              <p class="empty-description">
+                Try clearing your search or switching back to the "All" filter.
+              </p>
+              <button type="button" id="reset-filters-btn" class="btn btn-secondary btn-sm">
+                Show All Subjects
+              </button>
+            </div>
+
+            <!-- Clean Table with Rounded Rows -->
+            <div id="table-wrapper" class="table-wrapper" hidden>
+              <table class="attendance-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Subject</th>
+                    <th scope="col" class="text-right">Attended / Total</th>
+                    <th scope="col" class="text-right">Attendance</th>
+                    <th scope="col">Quick Log</th>
+                    <th scope="col" class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="subjects-tbody">
+                  <!-- Subject rows are generated dynamically by script.js -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <footer class="dashboard-footer">
+          <p>Saved automatically in your browser via Local Storage.</p>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div
+      id="delete-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <div class="modal-card glass-card">
+        <h2 id="modal-title" class="modal-title">Delete Subject</h2>
+        <p id="modal-message" class="modal-message">
+          Are you sure you want to remove this subject? This action cannot be undone.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="cancel-delete-btn" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button type="button" id="confirm-delete-btn" class="btn btn-danger btn-animated">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Separate plain JavaScript file -->
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

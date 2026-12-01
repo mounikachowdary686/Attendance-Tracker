@@ -1,0 +1,6 @@
+{
+  "name": "Attendance Tracker",
+  "description": "A clean, beginner-friendly Attendance Tracker web application built with plain HTML, CSS, and JavaScript using Local Storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
